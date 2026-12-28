@@ -23,6 +23,42 @@ function smartden() {
   $this->checkInstalled();
 }
 /**
+* Load the module dictionary on demand for API/cron contexts.
+*
+* @access private
+*/
+private function loadLanguage() {
+  static $loaded = false;
+  if ($loaded) {
+   return;
+  }
+  $loaded = true;
+  if (!defined('ROOT')) {
+   return;
+  }
+  $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+  if ($lang == 'ua') {
+   $lang = 'uk';
+  }
+  $prefix = ROOT . 'languages/' . $this->name . '_';
+  if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+   include_once($prefix . $lang . '.php');
+  }
+  if (file_exists($prefix . 'default.php')) {
+   include_once($prefix . 'default.php');
+  }
+}
+/**
+* Localized module text with English fallback.
+*
+* @access public
+*/
+function t($key, $default = '') {
+  $this->loadLanguage();
+  $name = 'LANG_' . $key;
+  return defined($name) ? constant($name) : $default;
+}
+/**
 * saveParams
 *
 * Saving module parameters
@@ -282,7 +318,7 @@ function processCycle() {
     for ($i=0;$i<$total;$i++) {
         $devices[$i]['NEXT_UPDATE']=date('Y-m-d H:i:s',time()+$devices[$i]['UPDATE_PERIOD']);
         SQLUpdate('smartden_devices',$devices[$i]);
-        echo "Updating ".$devices[$i]['TITLE']."\n";
+        echo sprintf($this->t('SMARTDEN_LOG_UPDATING', 'Updating %s'), $devices[$i]['TITLE'])."\n";
         $this->readState($devices[$i]['ID']);
     }
 }

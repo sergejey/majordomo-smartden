@@ -13,7 +13,7 @@ $ctl = new control_modules();
 include_once(DIR_MODULES . "smartden/smartden.class.php");
 $smartden = new smartden();
 
-echo date("H:i:s") . " running " . basename(__FILE__) . PHP_EOL;
+echo date("H:i:s") . ' ' . sprintf($smartden->t('SMARTDEN_LOG_RUNNING', 'running %s'), basename(__FILE__)) . PHP_EOL;
 $latest_check=0;
 $checkEvery=10; // poll every XX seconds
 while (1)
@@ -32,4 +32,4 @@ while (1)
    }
    sleep(1);
 }
-DebMes("Unexpected close of cycle: " . basename(__FILE__));
+DebMes(sprintf($smartden->t('SMARTDEN_LOG_UNEXPECTED_CLOSE', 'Unexpected close of cycle: %s'), basename(__FILE__)));
